@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماشین حساب کسری</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .fraction-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .fraction-input input {
+            text-align: center;
+        }
+        
+        .operator {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 0 10px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        #calculateBtn {
+            background-color: #2ecc71;
+        }
+        
+        #calculateBtn:hover {
+            background-color: #27ae60;
+        }
+        
+        #clearBtn {
+            background-color: #e74c3c;
+        }
+        
+        #clearBtn:hover {
+            background-color: #c0392b;
+        }
+        
+        .result {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-right: 5px solid #3498db;
+        }
+        
+        .result-item {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-value {
+            font-size: 18px;
+            color: #2c3e50;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #eaeaea;
+        }
+        
+        .fraction-display {
+            font-size: 24px;
+            text-align: center;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .decimal-value {
+            font-size: 20px;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .steps {
+            background-color: #fffde7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            border-right: 5px solid #f1c40f;
+        }
+        
+        .step {
+            margin: 15px 0;
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 6px;
+            border-right: 3px solid #f1c40f;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+            
+            .fraction-input {
+                flex-direction: column;
+            }
+            
+            .operator {
+                margin: 10px 0;
+                transform: rotate(90deg);
+            }
+        }
+        
+        .note {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-right: 4px solid #3498db;
+        }
+        
+        .fraction-slash {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ماشین حساب کسری پیشرفته</h1>
+        
+        <div class="input-group">
+            <label>کسر اول را وارد کنید:</label>
+            <div class="fraction-input">
+                <input type="number" id="num1" placeholder="صورت" min="-9999" max="9999">
+                <span class="fraction-slash">⁄</span>
+                <input type="number" id="den1" placeholder="مخرج" min="1" max="9999">
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label>عملگر ریاضی:</label>
+            <select id="operator">
+                <option value="+">جمع (+) </option>
+                <option value="-">تفریق (-) </option>
+                <option value="*">ضرب (×) </option>
+                <option value="/">تقسیم (÷) </option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>کسر دوم را وارد کنید:</label>
+            <div class="fraction-input">
+                <input type="number" id="num2" placeholder="صورت" min="-9999" max="9999">
+                <span class="fraction-slash">⁄</span>
+                <input type="number" id="den2" placeholder="مخرج" min="1" max="9999">
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button id="calculateBtn">محاسبه کن</button>
+            <button id="clearBtn">پاک کردن</button>
+        </div>
+        
+        <div class="result">
+            <h2>نتایج محاسبات</h2>
+            
+            <div class="result-item">
+                <div class="result-title">✏️ نمایش عملیات:</div>
+                <div class="result-value" id="operationDisplay"></div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-title">🔢 نتیجه اعشاری:</div>
+                <div class="result-value">
+                    <span class="decimal-value" id="decimalResult"></span>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-title">➗ نتیجه کسری (ساده شده):</div>
+                <div class="result-value">
+                    <div class="fraction-display" id="fractionResult"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="steps">
+            <h2>📝 مراحل محاسبه</h2>
+            <div class="step" id="step1">1. تبدیل کسرها به اعشار: در انتظار محاسبه...</div>
+            <div class="step" id="step2">2. انجام عملیات ریاضی: در انتظار محاسبه...</div>
+            <div class="step" id="step3">3. تبدیل نتیجه به کسر ساده شده: در انتظار محاسبه...</div>
+        </div>
+        
+        <div class="note">
+            <strong>💡 نکته:</strong> این برنامه قادر است کسرها را به عدد اعشاری تبدیل کند، عملیات ریاضی را انجام دهد و سپس نتیجه را دوباره به کسر ساده شده تبدیل کند. برای اعداد اعشاری دورهای، کسر تقریبی نمایش داده می‌شود.
+        </div>
+    </div>
+
+    <script>
+        // تابع محاسبه بزرگترین مقسوم‌علیه مشترک
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                const temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+        
+        // تابع ساده کردن کسر
+        function simplifyFraction(numerator, denominator) {
+            if (denominator === 0) return { numerator: 0, denominator: 1 };
+            if (numerator === 0) return { numerator: 0, denominator: 1 };
+            
+            const divisor = gcd(numerator, denominator);
+            return {
+                numerator: numerator / divisor,
+                denominator: denominator / divisor
+            };
+        }
+        
+        // تابع تبدیل عدد اعشاری به کسر
+        function decimalToFraction(decimal) {
+            if (decimal === 0) return { numerator: 0, denominator: 1 };
+            
+            const tolerance = 1.0E-6;
+            let numerator = 1;
+            let denominator = 1;
+            
+            // برای اعداد صحیح
+            if (Math.abs(decimal - Math.round(decimal)) < tolerance) {
+                return { numerator: Math.round(decimal), denominator: 1 };
+            }
+            
+            // استفاده از الگوریتم کسر مسلسل برای دقت بیشتر
+            let x = decimal;
+            let a = Math.floor(x);
+            let h1 = 1, k1 = 0;
+            let h2 = a, k2 = 1;
+            
+            while (Math.abs(decimal - h2 / k2) > tolerance) {
+                x = 1 / (x - a);
+                a = Math.floor(x);
+                
+                const h = a * h2 + h1;
+                const k = a * k2 + k1;
+                
+                h1 = h2;
+                k1 = k2;
+                h2 = h;
+                k2 = k;
+                
+                if (k > 10000) break; // جلوگیری از اعداد خیلی بزرگ
+            }
+            
+            return simplifyFraction(h2, k2);
+        }
+        
+        // تابع نمایش کسر به صورت زیبا
+        function displayFraction(numerator, denominator) {
+            if (denominator === 1) {
+                return `<span style="font-size: 28px; color: #2c3e50;">${numerator}</span>`;
+            } else if (numerator === 0) {
+                return `<span style="font-size: 28px; color: #2c3e50;">0</span>`;
+            } else {
+                return `
+                    <div style="display: inline-block; text-align: center; vertical-align: middle;">
+                        <div style="border-bottom: 2px solid #3498db; padding: 0 10px;">${Math.abs(numerator)}</div>
+                        <div style="padding: 0 10px;">${denominator}</div>
+                    </div>
+                    ${numerator < 0 ? '<span style="color: #e74c3c; margin-left: 5px;">(منفی)</span>' : ''}
+                `;
+            }
+        }
+        
+        // تابع اصلی محاسبه
+        function calculate() {
+            // خواندن مقادیر ورودی
+            const num1 = parseInt(document.getElementById('num1').value) || 0;
+            const den1 = parseInt(document.getElementById('den1').value) || 1;
+            const num2 = parseInt(document.getElementById('num2').value) || 0;
+            const den2 = parseInt(document.getElementById('den2').value) || 1;
+            const operator = document.getElementById('operator').value;
+            
+            if (den1 === 0 || den2 === 0) {
+                alert('مخرج نمی‌تواند صفر باشد!');
+                return;
+            }
+            
+            // مرحله ۱: تبدیل کسرها به اعشار
+            const decimal1 = num1 / den1;
+            const decimal2 = num2 / den2;
+            
+            document.getElementById('step1').innerHTML = 
+                `1. تبدیل کسرها به اعشار:<br>
+                 ${num1}/${den1} = ${decimal1.toFixed(6)}<br>
+                 ${num2}/${den2} = ${decimal2.toFixed(6)}`;
+            
+            // مرحله ۲: انجام عملیات ریاضی
+            let result;
+            let operationSymbol;
+            
+            switch (operator) {
+                case '+':
+                    result = decimal1 + decimal2;
+                    operationSymbol = '+';
+                    break;
+                case '-':
+                    result = decimal1 - decimal2;
+                    operationSymbol = '-';
+                    break;
+                case '*':
+                    result = decimal1 * decimal2;
+                    operationSymbol = '×';
+                    break;
+                case '/':
+                    if (decimal2 === 0) {
+                        alert('تقسیم بر صفر مجاز نیست!');
+                        return;
+                    }
+                    result = decimal1 / decimal2;
+                    operationSymbol = '÷';
+                    break;
+            }
+            
+            document.getElementById('step2').innerHTML = 
+                `2. انجام عملیات ریاضی:<br>
+                 ${decimal1.toFixed(6)} ${operationSymbol} ${decimal2.toFixed(6)} = ${result.toFixed(6)}`;
+            
+            // مرحله ۳: تبدیل نتیجه به کسر ساده شده
+            const fractionResult = decimalToFraction(result);
+            
+            document.getElementById('step3').innerHTML = 
+                `3. تبدیل نتیجه به کسر ساده شده:<br>
+                 ${result.toFixed(6)} = ${fractionResult.numerator}/${fractionResult.denominator}`;
+            
+            // نمایش نتایج
+            document.getElementById('operationDisplay').innerHTML = 
+                `${displayFraction(num1, den1)} 
+                 <span class="operator">${operationSymbol}</span> 
+                 ${displayFraction(num2, den2)}`;
+            
+            document.getElementById('decimalResult').textContent = result.toFixed(6);
+            document.getElementById('fractionResult').innerHTML = displayFraction(fractionResult.numerator, fractionResult.denominator);
+        }
+        
+        // تابع پاک کردن فرم
+        function clearForm() {
+            document.getElementById('num1').value = '';
+            document.getElementById('den1').value = '';
+            document.getElementById('num2').value = '';
+            document.getElementById('den2').value = '';
+            document.getElementById('operationDisplay').textContent = '';
+            document.getElementById('decimalResult').textContent = '';
+            document.getElementById('fractionResult').innerHTML = '';
+            
+            document.getElementById('step1').textContent = '1. تبدیل کسرها به اعشار: در انتظار محاسبه...';
+            document.getElementById('step2').textContent = '2. انجام عملیات ریاضی: در انتظار محاسبه...';
+            document.getElementById('step3').textContent = '3. تبدیل نتیجه به کسر ساده شده: در انتظار محاسبه...';
+        }
+        
+        // رویدادها
+        document.getElementById('calculateBtn').addEventListener('click', calculate);
+        document.getElementById('clearBtn').addEventListener('click', clearForm);
+        
+        // امکان استفاده از کلید Enter
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+        
+        // مقداردهی اولیه
+        document.getElementById('num1').value = '3';
+        document.getElementById('den1').value = '4';
+        document.getElementById('num2').value = '1';
+        document.getElementById('den2').value = '2';
+    </script>
+</body>
+</html>
